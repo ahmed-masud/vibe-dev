@@ -1,4 +1,4 @@
-"""Configuration management for rdev"""
+"""Configuration management for vdev"""
 
 from pathlib import Path
 from typing import Dict, Any, Optional, List
@@ -77,7 +77,7 @@ class Config:
     
     def load_global_config(self) -> GlobalConfig:
         """Load global configuration"""
-        config_path = Path.home() / ".config" / "rdev" / "config.yaml"
+        config_path = Path.home() / ".config" / "vdev" / "config.yaml"
         if config_path.exists():
             with open(config_path) as f:
                 data = yaml.safe_load(f)

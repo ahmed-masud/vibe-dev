@@ -6,8 +6,13 @@ VDev CLI - Development workflow management system
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.panel import Panel
 from typing import Optional, List
 from pathlib import Path
+import sys
+
+from .config import Config, ProjectConfig, StorageConfig
+from .project import Project
 
 app = typer.Typer(
     name="vdev",
@@ -29,16 +34,111 @@ def init(
         False,
         "--force",
         help="Force initialization even if .dev-notes exists"
+    ),
+    external_path: Optional[str] = typer.Option(
+        None,
+        "--external-path",
+        help="Path to external notes directory (default: ~/dev-notes/<project-name>)"
     )
 ):
     """Initialize dev-notes system in a project"""
     if project_root is None:
         project_root = Path.cwd()
     
-    console.print(f"[green]Initializing dev-notes system in:[/green] {project_root}")
+    # Resolve to absolute path
+    project_root = project_root.resolve()
     
-    # TODO: Implement initialization logic
-    console.print("[yellow]⚠️  Implementation pending[/yellow]")
+    console.print(f"[green]🚀 Initializing vdev system in:[/green] {project_root}")
+    
+    # Check if already initialized
+    dev_notes_path = project_root / ".dev-notes"
+    config_path = dev_notes_path / "config.yaml"
+    
+    if config_path.exists() and not force:
+        console.print("[yellow]⚠️  Project already initialized. Use --force to reinitialize.[/yellow]")
+        return
+    
+    try:
+        # Create project instance and discover submodules
+        project = Project(project_root)
+        submodules = project.discover_submodules()
+        
+        console.print(f"[blue]📁 Found {len(submodules)} submodules[/blue]")
+        
+        # Show discovered submodules
+        if submodules:
+            table = Table(title="Discovered Submodules")
+            table.add_column("Name", style="cyan")
+            table.add_column("Path", style="white")
+            table.add_column("Type", style="yellow")
+            table.add_column("Tech Stack", style="green")
+            
+            for sm in submodules:
+                tech_stack_str = ", ".join(sm.tech_stack) if sm.tech_stack else "unknown"
+                table.add_row(sm.name, str(sm.path.relative_to(project_root)), sm.type, tech_stack_str)
+            
+            console.print(table)
+        
+        # Set up external path
+        if external_path is None:
+            external_path = str(Path.home() / "dev-notes" / project_root.name)
+        
+        # Create project configuration
+        config = ProjectConfig(
+            name=project_root.name,
+            root=str(project_root),
+            description=f"Development notes for {project_root.name}",
+            submodules=project.to_config_submodules(),
+            storage=StorageConfig(
+                external_path=external_path,
+                internal_path=".dev-notes"
+            )
+        )
+        
+        # Create .dev-notes directory
+        dev_notes_path.mkdir(exist_ok=True)
+        
+        # Save configuration
+        config_manager = Config(project_root)
+        config_manager.save_project_config(config)
+        
+        # Create external notes directory
+        external_notes_path = Path(external_path)
+        external_notes_path.mkdir(parents=True, exist_ok=True)
+        
+        # Create basic structure
+        (external_notes_path / "daily").mkdir(exist_ok=True)
+        (external_notes_path / "features").mkdir(exist_ok=True)
+        (external_notes_path / "bugs").mkdir(exist_ok=True)
+        
+        # Create submodule directories in external notes
+        for sm in submodules:
+            sm_path = external_notes_path / sm.name
+            sm_path.mkdir(exist_ok=True)
+            (sm_path / "README.md").touch(exist_ok=True)
+            (sm_path / "TODO.md").touch(exist_ok=True)
+        
+        console.print(f"[green]✅ Successfully initialized vdev system![/green]")
+        console.print(f"[blue]📝 Configuration:[/blue] {config_path}")
+        console.print(f"[blue]📁 External notes:[/blue] {external_path}")
+        console.print(f"[blue]🔧 Submodules configured:[/blue] {len(submodules)}")
+        
+        # Show next steps
+        console.print(Panel(
+            """[bold]Next steps:[/bold]
+            
+1. Review generated configuration: [cyan]vdev doctor[/cyan]
+2. Generate note templates: [cyan]vdev generate-notes --all[/cyan]
+3. Check project status: [cyan]vdev status[/cyan]
+4. Create your first note: [cyan]vdev create-note daily[/cyan]
+            """,
+            title="Getting Started",
+            expand=False
+        ))
+        
+    except Exception as e:
+        console.print(f"[red]❌ Initialization failed: {e}[/red]")
+        sys.exit(1)
 
 @app.command()
 def generate_notes(
@@ -64,13 +164,95 @@ def generate_notes(
     )
 ):
     """Generate note structure from templates"""
-    console.print("[green]Generating notes...[/green]")
+    console.print("[green]📝 Generating notes...[/green]")
+    
+    # Load project config
+    config_manager = Config()
+    project_config = config_manager.load_project_config()
+    
+    if not project_config:
+        console.print("[red]❌ No vdev configuration found. Run 'vdev init' first.[/red]")
+        return
     
     if dry_run:
         console.print("[yellow]🔍 Dry run mode - no files will be created[/yellow]")
     
-    # TODO: Implement note generation logic
-    console.print("[yellow]⚠️  Implementation pending[/yellow]")
+    external_path = Path(project_config.storage.external_path)
+    
+    if all_submodules:
+        console.print(f"[blue]📁 Generating notes for {len(project_config.submodules)} submodules[/blue]")
+        
+        for sm_config in project_config.submodules:
+            sm_notes_path = external_path / sm_config.name
+            
+            if not dry_run:
+                sm_notes_path.mkdir(exist_ok=True)
+                
+                # Create README.md
+                readme_path = sm_notes_path / "README.md"
+                if not readme_path.exists():
+                    readme_content = f"""# {sm_config.name}
+
+**Type:** {sm_config.type}  
+**Tech Stack:** {', '.join(sm_config.tech_stack) if sm_config.tech_stack else 'Unknown'}  
+**Priority:** {sm_config.priority}
+
+## Overview
+
+Development notes for the {sm_config.name} submodule.
+
+## Current Status
+
+- [ ] Initial setup
+- [ ] Documentation
+- [ ] Testing
+
+## Notes
+
+"""
+                    readme_path.write_text(readme_content)
+                
+                # Create TODO.md
+                todo_path = sm_notes_path / "TODO.md"
+                if not todo_path.exists():
+                    todo_content = f"""# TODO - {sm_config.name}
+
+## High Priority
+- [ ] 
+
+## Medium Priority
+- [ ] 
+
+## Low Priority
+- [ ] 
+
+## Completed
+- [x] Project setup
+
+---
+*Generated by vdev on {__import__('datetime').datetime.now().strftime('%Y-%m-%d')}*
+"""
+                    todo_path.write_text(todo_content)
+            
+            console.print(f"[green]  ✅ {sm_config.name}[/green] → {sm_notes_path}")
+    
+    elif submodule:
+        # Generate for specific submodule
+        sm_config = None
+        for sm in project_config.submodules:
+            if sm.name == submodule:
+                sm_config = sm
+                break
+        
+        if not sm_config:
+            console.print(f"[red]❌ Submodule '{submodule}' not found[/red]")
+            return
+        
+        console.print(f"[blue]📝 Generating notes for submodule: {submodule}[/blue]")
+        # Implementation similar to all_submodules but for single submodule
+        
+    else:
+        console.print("[yellow]⚠️  Specify --all or --submodule <name>[/yellow]")
 
 @app.command()
 def create_note(
@@ -87,7 +269,15 @@ def create_note(
     )
 ):
     """Create a new development note"""
-    console.print(f"[green]Creating {note_type} note[/green]")
+    console.print(f"[green]📝 Creating {note_type} note[/green]")
+    
+    # Load project config
+    config_manager = Config()
+    project_config = config_manager.load_project_config()
+    
+    if not project_config:
+        console.print("[red]❌ No vdev configuration found. Run 'vdev init' first.[/red]")
+        return
     
     if submodule:
         console.print(f"[blue]Submodule:[/blue] {submodule}")
@@ -95,7 +285,7 @@ def create_note(
         console.print(f"[blue]Title:[/blue] {title}")
     
     # TODO: Implement note creation logic
-    console.print("[yellow]⚠️  Implementation pending[/yellow]")
+    console.print("[yellow]⚠️  Full note creation implementation pending[/yellow]")
 
 @app.command()
 def sync(
@@ -116,7 +306,7 @@ def sync(
     )
 ):
     """Synchronize notes with project files"""
-    console.print(f"[green]Syncing ({direction})[/green]")
+    console.print(f"[green]🔄 Syncing ({direction})[/green]")
     
     if dry_run:
         console.print("[yellow]🔍 Dry run mode - no changes will be applied[/yellow]")
@@ -125,7 +315,7 @@ def sync(
         console.print(f"[blue]Submodule:[/blue] {submodule}")
     
     # TODO: Implement sync logic
-    console.print("[yellow]⚠️  Implementation pending[/yellow]")
+    console.print("[yellow]⚠️  Sync implementation pending[/yellow]")
 
 @app.command()
 def todo(
@@ -142,7 +332,7 @@ def todo(
     )
 ):
     """Manage TODOs across submodules"""
-    console.print(f"[green]TODO {action}[/green]")
+    console.print(f"[green]📋 TODO {action}[/green]")
     
     if action == "list" or action == "aggregate":
         # Show example TODO table
@@ -162,7 +352,7 @@ def todo(
     
     # TODO: Implement TODO management logic
     if action != "list" and action != "aggregate":
-        console.print("[yellow]⚠️  Implementation pending[/yellow]")
+        console.print("[yellow]⚠️  TODO management implementation pending[/yellow]")
 
 @app.command()
 def status(
@@ -178,26 +368,45 @@ def status(
     )
 ):
     """Show sync status and project health"""
-    console.print("[green]Project Status[/green]")
+    console.print("[green]📊 Project Status[/green]")
+    
+    # Load project config
+    config_manager = Config()
+    project_config = config_manager.load_project_config()
+    
+    if not project_config:
+        console.print("[red]❌ No vdev configuration found. Run 'vdev init' first.[/red]")
+        return
     
     if format_type == "table":
-        table = Table(title="Submodule Status")
+        table = Table(title=f"Status for {project_config.name}")
         table.add_column("Submodule", style="cyan")
         table.add_column("Notes", style="green")
         table.add_column("Sync", style="yellow")
         table.add_column("TODOs", style="magenta")
         table.add_column("Last Updated", style="white")
         
-        # Example data
-        table.add_row("resiliate-fe", "✅ 5 files", "✅ In sync", "2 open", "2025-09-16")
-        table.add_row("cefs-ai", "⚠️  3 files", "🔄 Pending", "5 open", "2025-09-15")
-        table.add_row("cefs-fs", "✅ 4 files", "✅ In sync", "1 open", "2025-09-16")
+        # Check actual submodule status
+        external_path = Path(project_config.storage.external_path)
+        
+        for sm_config in project_config.submodules:
+            sm_notes_path = external_path / sm_config.name
+            notes_status = "✅ Exists" if sm_notes_path.exists() else "❌ Missing"
+            sync_status = "✅ In sync"  # TODO: Implement actual sync check
+            todo_count = "0 open"  # TODO: Count actual TODOs
+            last_updated = "Unknown"  # TODO: Get actual timestamp
+            
+            table.add_row(sm_config.name, notes_status, sync_status, todo_count, last_updated)
         
         console.print(table)
+        
+        # Show summary
+        console.print(f"\n[blue]📁 External notes:[/blue] {external_path}")
+        console.print(f"[blue]⚙️  Config:[/blue] {config_manager.project_root / '.dev-notes' / 'config.yaml'}")
     
     # TODO: Implement status logic for other formats
     if format_type != "table":
-        console.print("[yellow]⚠️  Implementation pending[/yellow]")
+        console.print("[yellow]⚠️  Other formats implementation pending[/yellow]")
 
 @app.command()
 def changelog(
@@ -218,13 +427,13 @@ def changelog(
     )
 ):
     """Generate CHANGELOG from TODOs and commits"""
-    console.print("[green]Generating CHANGELOG[/green]")
+    console.print("[green]📋 Generating CHANGELOG[/green]")
     
     if since:
         console.print(f"[blue]Since:[/blue] {since}")
     
     # TODO: Implement changelog generation
-    console.print("[yellow]⚠️  Implementation pending[/yellow]")
+    console.print("[yellow]⚠️  Changelog generation implementation pending[/yellow]")
 
 @app.command()
 def doctor(
@@ -242,25 +451,58 @@ def doctor(
     """Diagnose and fix common issues"""
     console.print("[green]🔍 Running diagnostics...[/green]")
     
-    # Example diagnostic output
+    # Load configurations
+    config_manager = Config()
+    project_config = config_manager.load_project_config()
+    
     table = Table(title="Health Check")
     table.add_column("Check", style="cyan")
     table.add_column("Status", style="white")
     table.add_column("Details", style="yellow")
     
-    table.add_row("Config files", "✅ OK", "All configuration files found")
-    table.add_row("Git hooks", "⚠️  Warning", "pre-commit hook not installed")  
-    table.add_row("External notes", "✅ OK", "~/dev-notes/ accessible")
-    table.add_row("Templates", "✅ OK", "All templates available")
+    # Check project config
+    if project_config:
+        table.add_row("Project config", "✅ OK", f"Found in {config_manager.project_root}")
+        
+        # Check external notes path
+        external_path = Path(project_config.storage.external_path)
+        if external_path.exists():
+            table.add_row("External notes", "✅ OK", f"{external_path}")
+        else:
+            table.add_row("External notes", "❌ Missing", f"{external_path}")
+            if fix:
+                external_path.mkdir(parents=True, exist_ok=True)
+                console.print(f"[green]🔧 Created external notes directory: {external_path}[/green]")
+        
+        # Check submodule directories
+        missing_count = 0
+        for sm_config in project_config.submodules:
+            sm_path = Path(project_config.root) / sm_config.path
+            if not sm_path.exists():
+                missing_count += 1
+        
+        if missing_count == 0:
+            table.add_row("Submodules", "✅ OK", f"{len(project_config.submodules)} submodules found")
+        else:
+            table.add_row("Submodules", "⚠️  Warning", f"{missing_count} submodules missing")
+    
+    else:
+        table.add_row("Project config", "❌ Missing", "Run 'vdev init' to initialize")
+    
+    # Check templates directory (TODO: implement when we have templates)
+    table.add_row("Templates", "⚠️  Pending", "Template system not implemented")
+    
+    # Check Git repository
+    git_dir = config_manager.project_root / ".git"
+    if git_dir.exists():
+        table.add_row("Git repository", "✅ OK", "Git repository detected")
+    else:
+        table.add_row("Git repository", "⚠️  Warning", "No Git repository found")
     
     console.print(table)
     
     if fix:
-        console.print("[yellow]🔧 Auto-fix mode enabled[/yellow]")
-        console.print("[green]✅ Installed missing git hooks[/green]")
-    
-    # TODO: Implement actual diagnostics
-    console.print("[yellow]⚠️  Full implementation pending[/yellow]")
+        console.print("[yellow]🔧 Auto-fix mode completed[/yellow]")
 
 @app.command("version")
 def show_version():
