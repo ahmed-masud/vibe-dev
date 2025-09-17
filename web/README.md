@@ -205,3 +205,68 @@ npm test
 **Status**: Foundation complete, API implementation in progress
 **Next**: Complete API endpoints and begin React frontend
 **Timeline**: Core functionality targeted for next development session
+
+## 🌐 Host Configuration Options
+
+### Quick Start Commands
+
+```bash
+# Local development (localhost only)
+make web-start-local    # 127.0.0.1:8000
+
+# Remote access (allow external connections)
+make web-start-remote   # 0.0.0.0:8000
+
+# Development mode (non-standard port)
+make web-start-dev      # 0.0.0.0:3001
+
+# Testing mode
+make web-start-test     # 127.0.0.1:9000
+```
+
+### Custom Configuration
+
+```bash
+# Using make parameters
+make web-start WEB_HOST=192.168.1.100 WEB_PORT=8080
+
+# Using environment variables  
+WEB_HOST=0.0.0.0 WEB_PORT=5000 make web-start
+
+# Check current configuration
+make web-config
+```
+
+### Environment File
+
+Create a `.env` file in `web/backend/` for persistent configuration:
+
+```bash
+cp web/backend/.env.example web/backend/.env
+# Edit the .env file with your preferred settings
+```
+
+### Common Use Cases
+
+| Scenario | Host | Port | Command |
+|----------|------|------|---------|
+| Local development | 127.0.0.1 | 8000 | `make web-start-local` |
+| Team development | 0.0.0.0 | 8000 | `make web-start-remote` |
+| Demo/testing | 0.0.0.0 | 3001 | `make web-start-dev` |  
+| Integration tests | 127.0.0.1 | 9000 | `make web-start-test` |
+| Specific network | 192.168.x.x | 8000 | `make web-start WEB_HOST=192.168.x.x` |
+
+### Security Considerations
+
+- **127.0.0.1**: Localhost only - most secure for development
+- **0.0.0.0**: Allows all network interfaces - use with caution
+- **Specific IP**: Binds to specific interface - good for controlled access
+- **Production**: Always use HTTPS and proper firewall rules
+
+### Dynamic CORS Configuration
+
+The backend automatically configures CORS origins based on your host/port settings:
+- Adds current host configuration to allowed origins
+- Includes common development hosts
+- Supports React development server on port 3000
+

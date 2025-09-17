@@ -31,7 +31,7 @@ app = FastAPI(
 # Security
 security = HTTPBearer()
 
-# CORS middleware for React frontend
+# CORS middleware for React frontend - using dynamic origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
@@ -52,6 +52,8 @@ async def root():
     return {
         "message": "VibeDev Web Interface API",
         "version": "1.0.0",
+        "host": settings.HOST,
+        "port": settings.PORT,
         "docs": "/api/docs",
         "features": [
             "Project Management",
@@ -65,13 +67,24 @@ async def root():
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""
-    return {"status": "healthy", "service": "vibedev-api"}
+    return {
+        "status": "healthy", 
+        "service": "vibedev-api",
+        "host": settings.HOST,
+        "port": settings.PORT,
+        "environment": os.getenv("ENVIRONMENT", "development")
+    }
 
 @app.get("/api/info")
 async def api_info():
     """API information and capabilities"""
     return {
         "api_version": "1.0.0",
+        "server": {
+            "host": settings.HOST,
+            "port": settings.PORT,
+            "reload": settings.RELOAD
+        },
         "features": {
             "authentication": True,
             "project_management": True,
@@ -84,13 +97,14 @@ async def api_info():
             "projects": "/api/projects", 
             "branches": "/api/branches",
             "notes": "/api/notes"
-        }
+        },
+        "cors_origins": settings.ALLOWED_ORIGINS
     }
 
 if __name__ == "__main__":
     uvicorn.run(
         "main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=True if os.getenv("ENVIRONMENT") == "development" else False
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=settings.RELOAD
     )

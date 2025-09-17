@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api"
     PROJECT_NAME: str = "VibeDev Web Interface"
     
+    # Server Configuration
+    HOST: str = os.getenv("WEB_HOST", "127.0.0.1")
+    PORT: int = int(os.getenv("WEB_PORT", "8000"))
+    RELOAD: bool = os.getenv("ENVIRONMENT", "development") == "development"
+    
     # Security
     SECRET_KEY: str = os.getenv("SECRET_KEY", "your-super-secret-key-change-in-production")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
@@ -22,13 +27,30 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = "sqlite:///./vibedev.db"
     
-    # CORS
-    ALLOWED_ORIGINS: List[str] = [
-        "http://localhost:3000",  # React development server
-        "http://localhost:8000",  # FastAPI server
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:8000"
-    ]
+    # CORS - Dynamically build allowed origins based on host/port
+    @property
+    def ALLOWED_ORIGINS(self) -> List[str]:
+        """Dynamically generate allowed origins based on host/port configuration"""
+        base_origins = [
+            "http://localhost:3000",  # React development server
+            "http://127.0.0.1:3000",
+            "http://localhost:8000",  # Default FastAPI
+            "http://127.0.0.1:8000",
+        ]
+        
+        # Add current host configuration
+        current_origin = f"http://{self.HOST}:{self.PORT}"
+        if current_origin not in base_origins:
+            base_origins.append(current_origin)
+            
+        # Add some common development hosts
+        common_hosts = ["0.0.0.0", "192.168.1.100", "192.168.1.200"]
+        for host in common_hosts:
+            origin = f"http://{host}:{self.PORT}"
+            if origin not in base_origins:
+                base_origins.append(origin)
+                
+        return base_origins
     
     # File System
     PROJECTS_ROOT: str = os.getenv("PROJECTS_ROOT", "/home/masud/projects")
