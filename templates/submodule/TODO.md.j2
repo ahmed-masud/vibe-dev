@@ -1,0 +1,70 @@
+# {{ submodule.name }} TODO List
+
+**Submodule**: {{ submodule.name }}  
+**Created**: {{ creation_date }}  
+**Last Updated**: {{ last_updated }}
+
+## 🚨 High Priority
+
+### Core Features
+- [ ] [TODO-{{ submodule.name | upper }}-001] Define core functionality
+- [ ] [TODO-{{ submodule.name | upper }}-002] Implement main interfaces
+- [ ] [TODO-{{ submodule.name | upper }}-003] Add error handling
+
+### Testing
+- [ ] [TODO-{{ submodule.name | upper }}-010] Set up testing framework
+- [ ] [TODO-{{ submodule.name | upper }}-011] Add unit tests
+- [ ] [TODO-{{ submodule.name | upper }}-012] Add integration tests
+
+## 🔥 Medium Priority
+
+### Documentation
+- [ ] [TODO-{{ submodule.name | upper }}-020] Complete API documentation
+- [ ] [TODO-{{ submodule.name | upper }}-021] Add usage examples
+- [ ] [TODO-{{ submodule.name | upper }}-022] Update README
+
+### Performance
+- [ ] [TODO-{{ submodule.name | upper }}-030] Profile performance bottlenecks
+- [ ] [TODO-{{ submodule.name | upper }}-031] Optimize critical paths
+- [ ] [TODO-{{ submodule.name | upper }}-032] Add performance tests
+
+## 🔧 Low Priority
+
+### Enhancement
+- [ ] [TODO-{{ submodule.name | upper }}-040] Add configuration options
+- [ ] [TODO-{{ submodule.name | upper }}-041] Improve logging
+- [ ] [TODO-{{ submodule.name | upper }}-042] Add metrics collection
+
+### Maintenance
+- [ ] [TODO-{{ submodule.name | upper }}-050] Update dependencies
+- [ ] [TODO-{{ submodule.name | upper }}-051] Refactor legacy code
+- [ ] [TODO-{{ submodule.name | upper }}-052] Improve code coverage
+
+## 🐛 Known Issues
+
+- [ ] [BUG-{{ submodule.name | upper }}-001] Issue description
+- [ ] [BUG-{{ submodule.name | upper }}-002] Another issue
+
+## ✅ Completed
+
+- [x] [TODO-{{ submodule.name | upper }}-000] Initial project setup ({{ creation_date }})
+
+## 📝 Notes
+
+### Architecture Decisions
+- Decision 1: Rationale
+- Decision 2: Rationale
+
+### Dependencies
+{% for dep in submodule.dependencies | default([]) %}
+- {{ dep }}: Description
+{% endfor %}
+
+### Milestones
+- **v0.1.0**: Basic functionality
+- **v0.2.0**: Enhanced features
+- **v1.0.0**: Production ready
+
+---
+
+*This TODO list is managed by rdev. Update using `rdev todo` commands.*
