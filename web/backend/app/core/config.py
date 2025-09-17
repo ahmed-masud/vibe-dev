@@ -1,73 +1,56 @@
-"""
-Configuration management for VibeDev Web Interface
-"""
-
-from pydantic_settings import BaseSettings
-from typing import List, Optional
 import os
-from pathlib import Path
+from typing import List
 
-class Settings(BaseSettings):
-    """Application settings"""
-    
-    # API Configuration
-    API_V1_STR: str = "/api"
-    PROJECT_NAME: str = "VibeDev Web Interface"
-    
+class Settings:
     # Server Configuration
-    HOST: str = os.getenv("WEB_HOST", "127.0.0.1")
-    PORT: int = int(os.getenv("WEB_PORT", "8000"))
-    RELOAD: bool = os.getenv("ENVIRONMENT", "development") == "development"
+    WEB_HOST: str = os.getenv("WEB_HOST", "127.0.0.1")
+    WEB_PORT: int = int(os.getenv("WEB_PORT", "9010"))
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
     
-    # Security
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "your-super-secret-key-change-in-production")
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # Security Configuration
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "your-secret-key-change-in-production-please")
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
     ALGORITHM: str = "HS256"
     
-    # Database
-    DATABASE_URL: str = "sqlite:///./vibedev.db"
+    # Database Configuration
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./vibe_dev.db")
     
-    # CORS - Dynamically build allowed origins based on host/port
+    # CORS Configuration - Dynamic based on host and common dev ports
     @property
-    def ALLOWED_ORIGINS(self) -> List[str]:
-        """Dynamically generate allowed origins based on host/port configuration"""
+    def CORS_ORIGINS(self) -> List[str]:
         base_origins = [
-            "http://localhost:3000",  # React development server
-            "http://127.0.0.1:3000",
-            "http://localhost:8000",  # Default FastAPI
-            "http://127.0.0.1:8000",
+            # Frontend development ports (9000-9010 range)
+            f"http://localhost:9000",
+            f"http://127.0.0.1:9000",
+            f"http://localhost:9001", 
+            f"http://127.0.0.1:9001",
+            f"http://localhost:9002",
+            f"http://127.0.0.1:9002",
+            # Backend access ports
+            f"http://localhost:{self.WEB_PORT}",
+            f"http://127.0.0.1:{self.WEB_PORT}",
         ]
         
-        # Add current host configuration
-        current_origin = f"http://{self.HOST}:{self.PORT}"
-        if current_origin not in base_origins:
-            base_origins.append(current_origin)
-            
-        # Add some common development hosts
-        common_hosts = ["0.0.0.0", "192.168.1.100", "192.168.1.200"]
-        for host in common_hosts:
-            origin = f"http://{host}:{self.PORT}"
-            if origin not in base_origins:
-                base_origins.append(origin)
-                
+        # Add network interface origins if not localhost
+        if self.WEB_HOST not in ["127.0.0.1", "localhost"]:
+            network_origins = [
+                f"http://{self.WEB_HOST}:9000",
+                f"http://{self.WEB_HOST}:9001", 
+                f"http://{self.WEB_HOST}:9002",
+                f"http://{self.WEB_HOST}:{self.WEB_PORT}",
+            ]
+            base_origins.extend(network_origins)
+        
+        # Add common network ranges for development
+        common_ips = ["192.168.1.161", "192.168.1.100", "192.168.1.200", "0.0.0.0"]
+        for ip in common_ips:
+            if ip != self.WEB_HOST:  # Avoid duplicates
+                base_origins.extend([
+                    f"http://{ip}:9000",
+                    f"http://{ip}:9001",
+                    f"http://{ip}:{self.WEB_PORT}",
+                ])
+        
         return base_origins
-    
-    # File System
-    PROJECTS_ROOT: str = os.getenv("PROJECTS_ROOT", "/home/masud/projects")
-    DEV_NOTES_ROOT: str = os.getenv("DEV_NOTES_ROOT", "/home/masud/dev-notes")
-    
-    # Branch Solver
-    BRANCH_SOLVER_TIMEOUT: int = 300  # 5 minutes
-    MAX_CONCURRENT_BRANCHES: int = 10
-    
-    # VDev Integration
-    VDEV_TEMPLATE_DIR: str = "templates/notes"
-    
-    # Logging
-    LOG_LEVEL: str = "INFO"
-    
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
 
 settings = Settings()

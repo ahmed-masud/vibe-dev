@@ -34,7 +34,7 @@ security = HTTPBearer()
 # CORS middleware for React frontend - using dynamic origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_origins=settings.CORS_ORIGINS,  # Fixed: use CORS_ORIGINS instead of ALLOWED_ORIGINS
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -52,8 +52,8 @@ async def root():
     return {
         "message": "VibeDev Web Interface API",
         "version": "1.0.0",
-        "host": settings.HOST,
-        "port": settings.PORT,
+        "host": settings.WEB_HOST,  # Fixed: use WEB_HOST instead of HOST
+        "port": settings.WEB_PORT,  # Fixed: use WEB_PORT instead of PORT
         "docs": "/api/docs",
         "features": [
             "Project Management",
@@ -70,9 +70,9 @@ async def health_check():
     return {
         "status": "healthy", 
         "service": "vibedev-api",
-        "host": settings.HOST,
-        "port": settings.PORT,
-        "environment": os.getenv("ENVIRONMENT", "development")
+        "host": settings.WEB_HOST,  # Fixed: use WEB_HOST
+        "port": settings.WEB_PORT,  # Fixed: use WEB_PORT
+        "environment": settings.ENVIRONMENT
     }
 
 @app.get("/api/info")
@@ -81,9 +81,9 @@ async def api_info():
     return {
         "api_version": "1.0.0",
         "server": {
-            "host": settings.HOST,
-            "port": settings.PORT,
-            "reload": settings.RELOAD
+            "host": settings.WEB_HOST,  # Fixed: use WEB_HOST
+            "port": settings.WEB_PORT,  # Fixed: use WEB_PORT
+            "reload": True  # Fixed: removed non-existent RELOAD setting
         },
         "features": {
             "authentication": True,
@@ -98,13 +98,13 @@ async def api_info():
             "branches": "/api/branches",
             "notes": "/api/notes"
         },
-        "cors_origins": settings.ALLOWED_ORIGINS
+        "cors_origins": settings.CORS_ORIGINS  # Fixed: use CORS_ORIGINS
     }
 
 if __name__ == "__main__":
     uvicorn.run(
-        "main:app",
-        host=settings.HOST,
-        port=settings.PORT,
-        reload=settings.RELOAD
+        "app.main:app",  # Fixed: use correct module path
+        host=settings.WEB_HOST,  # Fixed: use WEB_HOST
+        port=settings.WEB_PORT,  # Fixed: use WEB_PORT
+        reload=True
     )

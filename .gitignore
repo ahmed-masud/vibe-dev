@@ -156,3 +156,4 @@ web/backend/**/__pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+web/backend/vibe_dev.db

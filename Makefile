@@ -183,12 +183,12 @@ HELP_G2 += web-start
 
 ### Start web interface on localhost (127.0.0.1:8000)
 web-start-local:
-	$(MAKE) web-start WEB_HOST=127.0.0.1 WEB_PORT=8000
+	$(MAKE) web-start WEB_HOST=127.0.0.1 WEB_PORT=9010
 HELP_G2 += web-start-local
 
 ### Start web interface for remote access (0.0.0.0:8000)
 web-start-remote:
-	$(MAKE) web-start WEB_HOST=0.0.0.0 WEB_PORT=8000
+	$(MAKE) web-start WEB_HOST=0.0.0.0 WEB_PORT=9010
 HELP_G2 += web-start-remote
 
 ### Start web interface for development (0.0.0.0:3001)
@@ -226,10 +226,10 @@ web-info:
 	@echo "  • URL:  http://$(WEB_HOST):$(WEB_PORT)"
 	@echo ""
 	@echo "Quick Start Options:"
-	@echo "  make web-start-local    # 127.0.0.1:8000 (localhost only)"
-	@echo "  make web-start-remote   # 0.0.0.0:8000 (allow remote access)"
-	@echo "  make web-start-dev      # 0.0.0.0:3001 (development port)"
-	@echo "  make web-start-test     # 127.0.0.1:9000 (testing port)"
+	@echo "  make web-start-local    # 127.0.0.1:9010 (localhost only)"
+	@echo "  make web-start-remote   # 0.0.0.0:9010 (allow remote access)"
+	@echo "  make web-start-dev      # 0.0.0.0:9008 (development port)"
+	@echo "  make web-start-test     # 127.0.0.1:9009 (testing port)"
 	@echo ""
 	@echo "Custom Configuration:"
 	@echo "  make web-start WEB_HOST=192.168.1.100 WEB_PORT=8080"
@@ -237,7 +237,7 @@ web-info:
 	@echo ""
 	@echo "Environment Variables:"
 	@echo "  WEB_HOST    - Server host (default: 127.0.0.1)"
-	@echo "  WEB_PORT    - Server port (default: 8000)"
+	@echo "  WEB_PORT    - Server port (default: 9010)"
 	@echo "  ENVIRONMENT - development/production"
 	@echo ""
 	@echo "Default Credentials:"
@@ -322,11 +322,11 @@ frontend-info: ## Show frontend information and available commands
 	@echo "Frontend Commands:"
 	@echo ""
 	@echo "Network Access:"
-	@echo "  • Frontend: http://192.168.1.161:5173-5174"
-	@echo "  • Backend:  http://192.168.1.161:8000"
-	@echo "  • API Docs: http://192.168.1.161:8000/api/docs"
+	@echo "  • Frontend: http://192.168.1.161:9000-9002"
+	@echo "  • Backend:  http://192.168.1.161:9010"
+	@echo "  • API Docs: http://192.168.1.161:9010/api/docs"
 	@echo "  make frontend-install    # Install frontend dependencies"
-	@echo "  make frontend-dev        # Start development server (localhost:5173)"
+	@echo "  make frontend-dev        # Start development server (network: 9000-9002)"
 	@echo "  make frontend-build      # Build for production"
 	@echo "  make frontend-preview    # Preview production build"
 	@echo "  make frontend-clean      # Clean build artifacts"
@@ -341,7 +341,7 @@ frontend-install: ## Install frontend dependencies
 
 frontend-dev: ## Start frontend development server
 	@echo "🎨 Starting frontend development server..."
-	@echo "Frontend will be available at:"; @echo "  • Local: http://localhost:5173-5174"; @echo "  • Network: http://192.168.1.161:5173-5174"
+	@echo "Frontend will be available at:"; @echo "  • Local: http://localhost:9000-9002"; @echo "  • Network: http://192.168.1.161:9000-9002"
 	@echo "Backend API should be running at: $(WEB_HOST):$(WEB_PORT)"
 	cd web/frontend && npm run dev
 
