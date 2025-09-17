@@ -164,3 +164,141 @@ CLEAN_FILES += $(SESSION_PATTERN)
 .PHONY: branch-create branch-execute branch-execute-all branch-list branch-compare branch-rollback
 .PHONY: branch-demo branch-example branch-clean branch-usage-examples branch-sessions  
 .PHONY: install-dev test lint format
+
+
+# Web Interface Configuration Variables
+WEB_HOST ?= 127.0.0.1
+WEB_PORT ?= 8000
+WEB_RELOAD ?= true
+
+### Start the web interface backend server with custom host/port
+web-start:
+	@echo "🌐 Starting VibeDev Web Interface..."
+	@echo "   Host: $(WEB_HOST)"
+	@echo "   Port: $(WEB_PORT)"
+	@echo "   URL:  http://$(WEB_HOST):$(WEB_PORT)"
+	@echo "   Docs: http://$(WEB_HOST):$(WEB_PORT)/api/docs"
+	cd web/backend && WEB_HOST=$(WEB_HOST) WEB_PORT=$(WEB_PORT) python -m uvicorn app.main:app --reload --host $(WEB_HOST) --port $(WEB_PORT)
+HELP_G2 += web-start
+
+### Start web interface on localhost (127.0.0.1:8000)
+web-start-local:
+	$(MAKE) web-start WEB_HOST=127.0.0.1 WEB_PORT=8000
+HELP_G2 += web-start-local
+
+### Start web interface for remote access (0.0.0.0:8000)
+web-start-remote:
+	$(MAKE) web-start WEB_HOST=0.0.0.0 WEB_PORT=8000
+HELP_G2 += web-start-remote
+
+### Start web interface for development (0.0.0.0:3001)
+web-start-dev:
+	$(MAKE) web-start WEB_HOST=0.0.0.0 WEB_PORT=3001
+HELP_G2 += web-start-dev
+
+### Start web interface for testing (127.0.0.1:9000)
+web-start-test:
+	$(MAKE) web-start WEB_HOST=127.0.0.1 WEB_PORT=9000
+HELP_G2 += web-start-test
+
+### Install web interface dependencies
+web-install:
+	cd web/backend && pip install -r requirements.txt
+HELP_G2 += web-install
+
+### Test web interface backend
+web-test:
+	cd web/backend && python -m pytest tests/ -v
+HELP_G2 += web-test
+
+### Show web interface configuration and options
+web-info:
+	@echo "🌐 VibeDev Web Interface"
+	@echo "========================"
+	@echo ""
+	@echo "Backend: FastAPI + SQLAlchemy"
+	@echo "Frontend: React (planned)"
+	@echo "Database: SQLite (dev) / PostgreSQL (prod)"
+	@echo ""
+	@echo "Current Configuration:"
+	@echo "  • Host: $(WEB_HOST)"
+	@echo "  • Port: $(WEB_PORT)"
+	@echo "  • URL:  http://$(WEB_HOST):$(WEB_PORT)"
+	@echo ""
+	@echo "Quick Start Options:"
+	@echo "  make web-start-local    # 127.0.0.1:8000 (localhost only)"
+	@echo "  make web-start-remote   # 0.0.0.0:8000 (allow remote access)"
+	@echo "  make web-start-dev      # 0.0.0.0:3001 (development port)"
+	@echo "  make web-start-test     # 127.0.0.1:9000 (testing port)"
+	@echo ""
+	@echo "Custom Configuration:"
+	@echo "  make web-start WEB_HOST=192.168.1.100 WEB_PORT=8080"
+	@echo "  WEB_HOST=0.0.0.0 WEB_PORT=5000 make web-start"
+	@echo ""
+	@echo "Environment Variables:"
+	@echo "  WEB_HOST    - Server host (default: 127.0.0.1)"
+	@echo "  WEB_PORT    - Server port (default: 8000)"
+	@echo "  ENVIRONMENT - development/production"
+	@echo ""
+	@echo "Default Credentials:"
+	@echo "  • Username: admin"
+	@echo "  • Password: changeme123"
+	@echo "  • ⚠️  Change in production!"
+HELP_G2 += web-info
+
+### Show current web interface configuration
+web-config:
+	@echo "📋 Current Web Interface Configuration"
+	@echo "======================================"
+	@echo "Host: $(WEB_HOST)"
+	@echo "Port: $(WEB_PORT)"
+	@echo "URL:  http://$(WEB_HOST):$(WEB_PORT)"
+	@echo "Docs: http://$(WEB_HOST):$(WEB_PORT)/api/docs"
+	@echo ""
+	@echo "Environment Variables:"
+	@echo "WEB_HOST=${WEB_HOST}"
+	@echo "WEB_PORT=${WEB_PORT}"
+	@echo "ENVIRONMENT=$${ENVIRONMENT:-development}"
+HELP_G2 += web-config
+
+### Stop web interface (if running in background)
+web-stop:
+	@echo "🛑 Stopping web interface processes on port $(WEB_PORT)..."
+	@pkill -f "uvicorn.*$(WEB_PORT)" || echo "No processes found on port $(WEB_PORT)"
+HELP_G2 += web-stop
+
+### Show Git branch status and upstream tracking
+git-branch-status:
+	@echo "📋 Git Branch Status"
+	@echo "==================="
+	@echo ""
+	@echo "Local branches:"
+	@git branch -v
+	@echo ""
+	@echo "Remote branches:"
+	@git branch -r
+	@echo ""
+	@echo "Current branch:"
+	@git branch --show-current
+	@echo ""
+	@echo "Upstream tracking:"
+	@git branch -vv | grep -E "\[(origin/|no upstream)\]" || echo "  All branches have upstream tracking"
+	@echo ""
+	@echo "✅ Feature branches should NOT have upstream tracking during development"
+	@echo "✅ Only develop and main should be tracked upstream"
+HELP_G2 += git-branch-status
+
+### Verify feature branch is local only  
+git-verify-local:
+	@branch=$$(git branch --show-current); \
+	if echo "$$branch" | grep -q "^feature/"; then \
+		if git branch -r | grep -q "origin/$$branch"; then \
+			echo "⚠️  WARNING: Feature branch $$branch is tracked upstream!"; \
+			echo "   Consider keeping feature branches local during development."; \
+		else \
+			echo "✅ Feature branch $$branch is local only - good practice!"; \
+		fi; \
+	else \
+		echo "ℹ️  Not on a feature branch (current: $$branch)"; \
+	fi
+HELP_G2 += git-verify-local
