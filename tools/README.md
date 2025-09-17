@@ -211,3 +211,24 @@ This branching approach works well with:
 ---
 
 *This framework was developed to solve real-world dependency compatibility issues and has been tested with Python package management, Git workflows, and system configuration problems.*
+
+## 🧹 Session File Management
+
+### Temporary Files
+Branch Solver creates temporary session files during operation:
+- **`.branch_session_<problem_name>.json`** - Session state and results
+- These files are automatically created and managed
+- **Not tracked in Git** - added to `.gitignore`
+
+### Cleanup
+```bash
+make branch-clean    # Remove all session files
+```
+
+### Why Session Files Are Not Tracked
+- **Temporary nature**: Created during problem-solving, deleted after
+- **User-specific**: Contains local execution results and timing
+- **Machine-specific**: File paths and environment details
+- **Clutter prevention**: Would pollute Git history with working data
+
+Similar to build artifacts, cache files, or IDE settings - these are working files, not source code.
