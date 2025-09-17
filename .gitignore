@@ -141,3 +141,18 @@ Thumbs.db
 # Project specific
 .dev-notes/local/
 *.tmp
+# Branch Solver session files (temporary working files)
+.branch_session_*.json
+
+# Web interface temporary files
+web/backend/.env
+web/backend/vibedev.db
+web/backend/vibedev.db-journal
+web/backend/__pycache__/
+web/backend/**/__pycache__/
+
+# Development artifacts
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
