@@ -1,0 +1,20 @@
+description: Development notes for vibe-dev
+git:
+  auto_changelog: true
+  conventions: {}
+  enable_hooks: true
+  link_todo_commits: true
+name: vibe-dev
+repository: null
+root: /home/masud/projects/saf.ai/vibe-dev
+storage:
+  backup_before_sync: true
+  external_path: /home/masud/dev-notes/vibe-dev
+  internal_path: .dev-notes
+  source_of_truth: external
+submodules: []
+sync:
+  direction: bidirectional
+  ignore: []
+  include: []
+  rules: []
