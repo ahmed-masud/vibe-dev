@@ -5,7 +5,6 @@ uvicorn[standard]==0.24.0
 # Database and ORM
 sqlalchemy==2.0.23
 alembic==1.12.1
-sqlite3  # For development, can switch to PostgreSQL for production
 
 # Authentication and Security
 python-jose[cryptography]==3.3.0
