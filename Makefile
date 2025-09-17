@@ -302,3 +302,98 @@ git-verify-local:
 		echo "ℹ️  Not on a feature branch (current: $$branch)"; \
 	fi
 HELP_G2 += git-verify-local
+
+# Frontend Development Commands
+# ============================
+
+.PHONY: frontend-info frontend-install frontend-start frontend-build frontend-clean frontend-dev
+frontend-info: ## Show frontend information and available commands
+	@echo "🎨 VibeDev React Frontend"
+	@echo "========================"
+	@echo ""
+	@echo "Technology Stack:"
+	@echo "  • React 18 + TypeScript"
+	@echo "  • Vite (build tool)"
+	@echo "  • Tailwind CSS (styling)"
+	@echo "  • React Router (routing)"
+	@echo "  • TanStack Query (data fetching)"
+	@echo "  • Axios (API client)"
+	@echo ""
+	@echo "Frontend Commands:"
+	@echo ""
+	@echo "Network Access:"
+	@echo "  • Frontend: http://192.168.1.161:5173-5174"
+	@echo "  • Backend:  http://192.168.1.161:8000"
+	@echo "  • API Docs: http://192.168.1.161:8000/api/docs"
+	@echo "  make frontend-install    # Install frontend dependencies"
+	@echo "  make frontend-dev        # Start development server (localhost:5173)"
+	@echo "  make frontend-build      # Build for production"
+	@echo "  make frontend-preview    # Preview production build"
+	@echo "  make frontend-clean      # Clean build artifacts"
+	@echo ""
+	@echo "Full Stack Commands:"
+	@echo "  make fullstack-dev       # Start both backend and frontend"
+	@echo "  make fullstack-build     # Build both backend and frontend"
+
+frontend-install: ## Install frontend dependencies
+	@echo "📦 Installing frontend dependencies..."
+	cd web/frontend && npm install
+
+frontend-dev: ## Start frontend development server
+	@echo "🎨 Starting frontend development server..."
+	@echo "Frontend will be available at:"; @echo "  • Local: http://localhost:5173-5174"; @echo "  • Network: http://192.168.1.161:5173-5174"
+	@echo "Backend API should be running at: $(WEB_HOST):$(WEB_PORT)"
+	cd web/frontend && npm run dev
+
+frontend-build: ## Build frontend for production
+	@echo "🔨 Building frontend for production..."
+	cd web/frontend && npm run build
+
+frontend-preview: ## Preview production build
+	@echo "👁️  Previewing production build..."
+	cd web/frontend && npm run preview
+
+frontend-clean: ## Clean frontend build artifacts
+	@echo "🧹 Cleaning frontend build artifacts..."
+	cd web/frontend && rm -rf dist node_modules/.vite
+
+# Full Stack Development Commands
+# ===============================
+
+.PHONY: fullstack-dev fullstack-build fullstack-install
+fullstack-install: web-install frontend-install ## Install all dependencies (backend + frontend)
+
+fullstack-build: web-build frontend-build ## Build both backend and frontend
+
+fullstack-dev: ## Start both backend and frontend in development mode
+	@echo "🚀 Starting full stack development environment..."
+	@echo ""
+	@echo "This will start:"
+	@echo "  • Backend API at $(WEB_HOST):$(WEB_PORT)"
+	@echo "  • Frontend Dev Server at localhost:5173"
+	@echo ""
+	@echo "Press Ctrl+C to stop both servers"
+	@echo ""
+	$(MAKE) web-start & $(MAKE) frontend-dev
+
+# Update help to include new commands
+help: ## Show this help message
+	@echo "🛠️  VibeDev Development Environment"
+	@echo "=================================="
+	@echo ""
+	@echo "Core Development:"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | head -20 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@echo ""
+	@echo "Web Interface:"
+	@grep -E '^web-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@echo ""
+	@echo "Frontend:"
+	@grep -E '^frontend-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@echo ""
+	@echo "Full Stack:"
+	@grep -E '^fullstack-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@echo ""
+	@echo "For detailed help on specific components:"
+	@echo "  make web-info        # Web interface details"
+	@echo "  make frontend-info   # Frontend details"
+	@echo "  make git-info        # Git workflow details"

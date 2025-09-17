@@ -1,0 +1,17 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: '0.0.0.0', // Bind to all interfaces
+    port: 5173,
+    strictPort: false, // Allow port fallback if 5173 is busy
+  },
+  preview: {
+    host: '0.0.0.0', // Also bind preview server to all interfaces
+    port: 4173,
+    strictPort: false,
+  },
+})
