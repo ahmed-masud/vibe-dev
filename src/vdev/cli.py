@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RDev CLI - Development workflow management system
+VDev CLI - Development workflow management system
 """
 
 import typer
@@ -10,7 +10,7 @@ from typing import Optional, List
 from pathlib import Path
 
 app = typer.Typer(
-    name="rdev",
+    name="vdev",
     help="Development workflow management system for multi-submodule projects",
     add_completion=False,
     rich_markup_mode="rich"
@@ -266,7 +266,7 @@ def doctor(
 def show_version():
     """Show version information"""
     from . import __version__
-    console.print(f"[green]rdev version:[/green] {__version__}")
+    console.print(f"[green]vdev version:[/green] {__version__}")
 
 if __name__ == "__main__":
     app()

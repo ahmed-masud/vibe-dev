@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "rdev"
+name = "vibe-dev"
 version = "0.1.0"
 description = "Development workflow management system for multi-submodule projects"
 authors = [{name = "SAF.AI", email = "dev@saf.ai"}]
@@ -41,15 +41,15 @@ dev = [
 ]
 
 [project.scripts]
-rdev = "rdev.cli:app"
+vdev = "vdev.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/saf-ai/dev-tools"
-Repository = "https://github.com/saf-ai/dev-tools"
-Documentation = "https://dev-tools.saf.ai"
+Homepage = "https://github.com/saf-ai/vibe-dev"
+Repository = "https://github.com/saf-ai/vibe-dev"
+Documentation = "https://vibe-dev.saf.ai"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rdev"]
+packages = ["src/vdev"]
 
 [tool.black]
 line-length = 88
@@ -67,4 +67,4 @@ disallow_untyped_defs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=rdev --cov-report=term-missing"
+addopts = "--cov=vdev --cov-report=term-missing"

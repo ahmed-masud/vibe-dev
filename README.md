@@ -4,7 +4,7 @@ Development workflow management system for multi-submodule projects.
 
 ## Overview
 
-`rdev` is a CLI tool that manages development notes, documentation, and workflows across complex projects with multiple submodules. It synchronizes notes with project files, tracks TODOs, and enforces consistent development practices.
+`vdev` is a CLI tool that manages development notes, documentation, and workflows across complex projects with multiple submodules. It synchronizes notes with project files, tracks TODOs, and enforces consistent development practices.
 
 ## Features
 
@@ -18,22 +18,22 @@ Development workflow management system for multi-submodule projects.
 ## Quick Start
 
 ```bash
-# Install dev-tools
-pip install -e ~/projects/saf.ai/dev-tools
+# Install vibe-dev
+pip install -e ~/projects/saf.ai/vibe-dev
 
 # Initialize in your project
 cd ~/projects/your-project
-rdev init
+vdev init
 
 # Generate notes for all submodules  
-rdev generate-notes --all
+vdev generate-notes --all
 
 # Create a daily development note
-rdev create-note daily --submodule your-submodule
+vdev create-note daily --submodule your-submodule
 
 # Sync notes to project documentation
-rdev sync --dry-run
-rdev sync
+vdev sync --dry-run
+vdev sync
 ```
 
 ## Architecture
@@ -46,8 +46,8 @@ rdev sync
 ## Project Structure
 
 ```
-dev-tools/
-├── src/rdev/          # CLI package
+vibe-dev/
+├── src/vdev/          # CLI package
 ├── templates/         # Note templates
 ├── docs/             # Documentation
 └── examples/         # Example configurations
