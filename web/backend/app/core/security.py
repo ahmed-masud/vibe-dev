@@ -11,7 +11,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from .config import settings
 
-# Password hashing
+# Password hashing context
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # JWT Security
@@ -64,19 +64,27 @@ def get_current_user(token_data: Dict[str, Any] = Depends(verify_token)) -> str:
     """Get current authenticated user"""
     return token_data.get("sub")
 
-# Default admin credentials (change in production)
-DEFAULT_USERS = {
-    "admin": {
-        "username": "admin",
-        "hashed_password": get_password_hash("changeme123"),
-        "is_active": True,
-        "is_admin": True
-    }
-}
+# Lazy initialization for default users to avoid bcrypt issues at import time
+_DEFAULT_USERS_CACHE = None
+
+def get_default_users() -> Dict[str, Dict[str, Any]]:
+    """Get default users with lazy password hashing"""
+    global _DEFAULT_USERS_CACHE
+    if _DEFAULT_USERS_CACHE is None:
+        _DEFAULT_USERS_CACHE = {
+            "admin": {
+                "username": "admin",
+                "hashed_password": get_password_hash("changeme123"),
+                "is_active": True,
+                "is_admin": True
+            }
+        }
+    return _DEFAULT_USERS_CACHE
 
 def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
     """Authenticate user with username and password"""
-    user = DEFAULT_USERS.get(username)
+    users = get_default_users()
+    user = users.get(username)
     if not user:
         return None
     if not verify_password(password, user["hashed_password"]):
