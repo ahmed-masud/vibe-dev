@@ -266,3 +266,39 @@ web-stop:
 	@echo "🛑 Stopping web interface processes on port $(WEB_PORT)..."
 	@pkill -f "uvicorn.*$(WEB_PORT)" || echo "No processes found on port $(WEB_PORT)"
 HELP_G2 += web-stop
+
+### Show Git branch status and upstream tracking
+git-branch-status:
+	@echo "📋 Git Branch Status"
+	@echo "==================="
+	@echo ""
+	@echo "Local branches:"
+	@git branch -v
+	@echo ""
+	@echo "Remote branches:"
+	@git branch -r
+	@echo ""
+	@echo "Current branch:"
+	@git branch --show-current
+	@echo ""
+	@echo "Upstream tracking:"
+	@git branch -vv | grep -E "\[(origin/|no upstream)\]" || echo "  All branches have upstream tracking"
+	@echo ""
+	@echo "✅ Feature branches should NOT have upstream tracking during development"
+	@echo "✅ Only develop and main should be tracked upstream"
+HELP_G2 += git-branch-status
+
+### Verify feature branch is local only  
+git-verify-local:
+	@branch=$$(git branch --show-current); \
+	if echo "$$branch" | grep -q "^feature/"; then \
+		if git branch -r | grep -q "origin/$$branch"; then \
+			echo "⚠️  WARNING: Feature branch $$branch is tracked upstream!"; \
+			echo "   Consider keeping feature branches local during development."; \
+		else \
+			echo "✅ Feature branch $$branch is local only - good practice!"; \
+		fi; \
+	else \
+		echo "ℹ️  Not on a feature branch (current: $$branch)"; \
+	fi
+HELP_G2 += git-verify-local
