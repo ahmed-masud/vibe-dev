@@ -164,3 +164,43 @@ CLEAN_FILES += $(SESSION_PATTERN)
 .PHONY: branch-create branch-execute branch-execute-all branch-list branch-compare branch-rollback
 .PHONY: branch-demo branch-example branch-clean branch-usage-examples branch-sessions  
 .PHONY: install-dev test lint format
+
+### Start the web interface backend server
+web-start:
+	cd web/backend && python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+HELP_G2 += web-start
+
+### Install web interface dependencies
+web-install:
+	cd web/backend && pip install -r requirements.txt
+HELP_G2 += web-install
+
+### Test web interface backend
+web-test:
+	cd web/backend && python -m pytest tests/ -v
+HELP_G2 += web-test
+
+### Show web interface info
+web-info:
+	@echo "🌐 VibeDev Web Interface"
+	@echo "========================"
+	@echo ""
+	@echo "Backend: FastAPI + SQLAlchemy"
+	@echo "Frontend: React (planned)"
+	@echo "Database: SQLite (dev) / PostgreSQL (prod)"
+	@echo ""
+	@echo "Development URLs:"
+	@echo "  • API Server: http://localhost:8000"
+	@echo "  • API Docs: http://localhost:8000/api/docs"
+	@echo "  • ReDoc: http://localhost:8000/api/redoc"
+	@echo ""
+	@echo "Default Credentials:"
+	@echo "  • Username: admin"
+	@echo "  • Password: changeme123"
+	@echo "  • ⚠️  Change in production!"
+	@echo ""
+	@echo "Commands:"
+	@echo "  make web-install  # Install dependencies"
+	@echo "  make web-start    # Start development server"
+	@echo "  make web-test     # Run tests"
+HELP_G2 += web-info

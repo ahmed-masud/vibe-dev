@@ -1,0 +1,49 @@
+{
+  "problem_name": "web_interface",
+  "work_dir": "/home/masud/projects/saf.ai/vibe-dev",
+  "branches": {
+    "fastapi_react": {
+      "name": "fastapi_react",
+      "description": "FastAPI backend with React frontend",
+      "commands": [
+        "echo 'FastAPI for REST API + React for modern SPA + JWT auth'"
+      ],
+      "status": "success",
+      "result": {
+        "success": true,
+        "output": "Command: echo 'FastAPI for REST API + React for modern SPA + JWT auth'\nExit code: 0\nOutput: FastAPI for REST API + React for modern SPA + JWT auth\n",
+        "error": null,
+        "exit_code": 0,
+        "execution_time": 0.005356550216674805,
+        "artifacts": []
+      },
+      "created_at": 1758074784.285186,
+      "completed_at": 1758074966.3933566,
+      "rollback_commands": []
+    },
+    "flask_htmx": {
+      "name": "flask_htmx",
+      "description": "Flask backend with HTMX for interactivity",
+      "commands": [
+        "echo 'Flask + HTMX for modern interactivity without heavy JS framework'"
+      ],
+      "status": "created",
+      "result": null,
+      "created_at": 1758074790.9459264,
+      "completed_at": null,
+      "rollback_commands": []
+    },
+    "django_admin": {
+      "name": "django_admin",
+      "description": "Django with custom admin interface",
+      "commands": [
+        "echo 'Django admin-style interface with custom models for project management'"
+      ],
+      "status": "created",
+      "result": null,
+      "created_at": 1758074797.7716436,
+      "completed_at": null,
+      "rollback_commands": []
+    }
+  }
+}
