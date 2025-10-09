@@ -31,7 +31,7 @@ include $(mkutils.makefiledir)/Makefile
 $(foreach v,$(mkutils.ATVARS) _, \
 	$(eval $(call --mkutils-add-at-var,$(v))))
 
-include $(mkutils.makefiledir)/makefiles/help.mk
+# include $(mkutils.makefiledir)/makefiles/help.mk
 #  ALL items below this line MUST appear at the very end
 #  of the Makefile parsing (because the values are affected)
 #  by other sections.  mkfile_path is needed for help targets

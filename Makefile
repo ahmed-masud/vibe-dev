@@ -382,16 +382,16 @@ help: ## Show this help message
 	@echo "=================================="
 	@echo ""
 	@echo "Core Development:"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | head -20 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | head -20 | sed 's/.*\/[^:]*://' | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "Web Interface:"
-	@grep -E '^web-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^web-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | sed 's/.*\/[^:]*://' | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "Frontend:"
-	@grep -E '^frontend-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^frontend-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | sed 's/.*\/[^:]*://' | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "Full Stack:"
-	@grep -E '^fullstack-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^fullstack-.*:.*?## .*$$' $(MAKEFILE_LIST) | head -10 | sed 's/.*\/[^:]*://' | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "For detailed help on specific components:"
 	@echo "  make web-info        # Web interface details"

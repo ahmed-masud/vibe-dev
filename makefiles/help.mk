@@ -22,9 +22,9 @@ help: -mkutils-autogen-help
 				$(--mkutils-SED-XP))"						\
 			;;  \
 		*:*|*:) \
-			if [ "$${#msg}" -gt 0 ] ; then 					\
-				key="$$(echo $${line} | sed 's/:.*//')"; 	\
-				HLP[$${key}]="$${key}\n$$msg"; 				\
+			if [ "${#msg}" -gt 0 ] ; then 					\
+				key="$(echo ${line} | sed 's/.*\///g' | sed 's/:.*//')"; 	\
+				HLP[${key}]="${key}\n$$msg"; 				\
 				unset msg; \
 			fi; \
 			;; 	\
