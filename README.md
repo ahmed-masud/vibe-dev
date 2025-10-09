@@ -19,7 +19,7 @@ Development workflow management system for multi-submodule projects.
 
 ```bash
 # Install vibe-dev
-pip install -e ~/projects/saf.ai/vibe-dev
+pip install vibe-projects
 
 # Initialize in your project
 cd ~/projects/your-project
@@ -46,7 +46,7 @@ vdev sync
 ## Project Structure
 
 ```
-vibe-dev/
+vibe-projects/
 ├── src/vdev/          # CLI package
 ├── templates/         # Note templates
 ├── docs/             # Documentation

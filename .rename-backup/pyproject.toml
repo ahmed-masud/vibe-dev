@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vibe-dev"
+version = "0.1.0"
+description = "Development workflow management system for multi-submodule projects"
+authors = [{name = "SAF.AI", email = "dev@saf.ai"}]
+readme = "README.md"
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "typer[all]>=0.9.0",
+    "rich>=13.0.0",
+    "ruamel.yaml>=0.17.0",
+    "jinja2>=3.1.0",
+    "gitpython>=3.1.0",
+    "pathspec>=0.11.0",
+    "click>=8.0.0,<8.2.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "mypy>=1.0.0",
+    "pre-commit>=3.0.0",
+]
+
+[project.scripts]
+vdev = "vdev.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/saf-ai/vibe-dev"
+Repository = "https://github.com/saf-ai/vibe-dev"
+Documentation = "https://vibe-dev.saf.ai"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vdev"]
+
+[tool.black]
+line-length = 88
+target-version = ['py38']
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=vdev --cov-report=term-missing"
